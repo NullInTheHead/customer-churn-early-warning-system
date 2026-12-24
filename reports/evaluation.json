@@ -1,0 +1,39 @@
+{
+  "model": "retailrocket-logistic-v1",
+  "model_sha256": "c55b45d4b53a809c5ca71294fa1487a508e431aedcf3ef6b64a472a0dc35bd3e",
+  "deduplicated_events": 2755641,
+  "train": {
+    "cutoff_utc": "2015-07-20",
+    "visitors": 28853,
+    "inactive": 25834
+  },
+  "test": {
+    "cutoff_utc": "2015-08-19",
+    "visitors": 6942,
+    "inactive": 6319
+  },
+  "max_serving_error": 2.220446049250313e-16,
+  "metrics": {
+    "recency_only": {
+      "roc_auc": 0.7351983381160592,
+      "average_precision": 0.958494383299646,
+      "brier_score": 0.07590473362091726,
+      "top_decile_size": 694,
+      "precision_at_top_decile": 0.978386167146974
+    },
+    "logistic": {
+      "roc_auc": 0.7748847586211627,
+      "average_precision": 0.9648671441473026,
+      "brier_score": 0.07155988324512019,
+      "top_decile_size": 694,
+      "precision_at_top_decile": 0.9726224783861671
+    },
+    "random_forest": {
+      "roc_auc": 0.779725823696122,
+      "average_precision": 0.9661297766431797,
+      "brier_score": 0.0707473102073558,
+      "top_decile_size": 694,
+      "precision_at_top_decile": 0.9812680115273775
+    }
+  }
+}
