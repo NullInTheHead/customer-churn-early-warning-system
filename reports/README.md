@@ -40,3 +40,17 @@ The high base rate makes high precision easy to achieve. The maximum score diffe
 ## Review capacity
 
 The report also preserves aggregate counts at 1%, 5%, 10%, 20%, 50% and 100% of the later cohort. Select the highest-scored visitors, rounding the budget down, and retain the input visitor order for tied scores. For example, the logistic ranking at 10% identifies 675 of the 6,319 inactive visitors and includes 19 returners. Precision is 675/694 and recall is 675/6,319. This is a retrospective comparison, with no simulated marketing outcome.
+
+## How stable is the advantage?
+
+The [paired bootstrap](../scoring/uncertainty.py) resamples the 6,319 inactive visitors and the 623 returners separately with replacement, preserving both group sizes. Each of the 2,000 draws uses the same visitor indices for all three models. We subtract ROC AUC within each draw, then take the 2.5th and 97.5th percentiles of those differences. The seed is 42.
+
+| Difference in test ROC AUC | Estimate | 95% paired interval |
+|---|---:|---:|
+| Logistic minus recency | +0.0397 | +0.0305 to +0.0499 |
+| Forest minus recency | +0.0445 | +0.0294 to +0.0608 |
+| Forest minus logistic | +0.0048 | −0.0060 to +0.0156 |
+
+The forest has the highest observed ROC AUC. Its advantage over logistic regression is small enough that the interval includes zero. The comparison with recency is clearer, even though recency still wins over logistic regression at the 10% review budget.
+
+These intervals measure sampling variation among the held-out visitors with fitted models fixed. They assume independent visitors within outcome groups. They exclude retraining variability, changes over time and effects of contacting a customer. Intervals are individual comparisons with no multiple-comparison adjustment.

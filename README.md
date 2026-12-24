@@ -28,7 +28,7 @@ The [forward test](reports/README.md) trained on 28,853 visitors and evaluated 6
 | Logistic regression, used by the app | 0.775 | 0.0716 |
 | Random forest | 0.780 | 0.0707 |
 
-The forest had a small ranking advantage. The logistic model makes it possible to trace each score to a short list of additive terms. A dependency-free [scorer](scoring/model.py) reads a JSON export and agreed with scikit-learn to within 1e-12 on all held-out rows. The application never loads a serialized Python object.
+The forest had a small ranking advantage. A [paired bootstrap](reports/README.md#how-stable-is-the-advantage) gave a 95% interval of −0.0060 to +0.0156 for its ROC AUC advantage over logistic regression, so the ranking lead is uncertain. The logistic model makes it possible to trace each score to a short list of additive terms. A dependency-free [scorer](scoring/model.py) reads a JSON export and agreed with scikit-learn to within 1e-12 on all held-out rows. The application never loads a serialized Python object.
 
 The [Colab study](notebook/churn_project_colab.ipynb) and [Tableau export](outputs/scored_users_tableau.csv) are preserved. The notebook counted activity across the entire timeline before selecting eligible visitors. Its 0.906 random forest ROC AUC uses a different sample and protocol. Use the forward study for the web application. Neither experiment establishes how much outreach would prevent churn.
 

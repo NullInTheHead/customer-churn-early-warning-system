@@ -34,6 +34,22 @@
   <p><b>Precision</b> is the share of selected visitors who went quiet. <b>Recall</b> is the share of all 6,319 inactive visitors we found. With so many inactive visitors, even selecting everyone gives 91% precision.</p>
   <p>At a 10% budget, recency alone finds four more inactive visitors than logistic regression, despite its lower overall ROC AUC. Consider the size of the review team when comparing models.</p>
 </section>
+<section class="tile panel" id="uncertainty">
+<h2>How reliable is the ranking advantage?</h2>
+<p>We sampled the test visitors again {{ study.bootstrap.draws }} times. Each model saw the same visitors in each draw. This gives a 95% bootstrap interval for the difference between two ROC AUC scores.</p>
+{% with differences=study.bootstrap.differences %}
+<table class="explain">
+  <thead><tr><th>Comparison</th><th>95% interval</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Logistic minus recency</th>
+        <td>{{ differences.logistic_minus_recency_only.low|floatformat:4 }} to {{ differences.logistic_minus_recency_only.high|floatformat:4 }}</td></tr>
+    <tr><th scope="row">Forest minus logistic</th>
+        <td>{{ differences.random_forest_minus_logistic.low|floatformat:4 }} to {{ differences.random_forest_minus_logistic.high|floatformat:4 }}</td></tr>
+  </tbody>
+</table>
+{% endwith %}
+<p>The interval for the forest versus logistic regression includes zero. The small lead could reflect which visitors happened to be in the test. These intervals keep the trained models fixed and cover a single historical period.</p>
+</section>
 <h2>Why serve logistic regression?</h2>
 <p>The forest ranked visitors slightly better. Logistic regression lets you inspect the contribution of each signal. We checked all 6,942 scores against scikit-learn before exporting the weights.</p>
 <h2>Which visits count?</h2>

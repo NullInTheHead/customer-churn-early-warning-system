@@ -187,5 +187,37 @@
         "recall": 100.0
       }
     ]
+  },
+  "bootstrap": {
+    "draws": 2000,
+    "seed": 42,
+    "auc": {
+      "recency_only": {
+        "low": 0.7146170927852178,
+        "high": 0.7559383983486831
+      },
+      "logistic": {
+        "low": 0.7553395267451191,
+        "high": 0.7955241358515948
+      },
+      "random_forest": {
+        "low": 0.7602643509078711,
+        "high": 0.8010558363436521
+      }
+    },
+    "differences": {
+      "logistic_minus_recency_only": {
+        "low": 0.030496563524563414,
+        "high": 0.04986139853894226
+      },
+      "random_forest_minus_recency_only": {
+        "low": 0.029427578601263014,
+        "high": 0.06075177869387774
+      },
+      "random_forest_minus_logistic": {
+        "low": -0.006039627488450458,
+        "high": 0.01556039938659865
+      }
+    }
   }
 }

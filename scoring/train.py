@@ -16,6 +16,7 @@ from sklearn.preprocessing import StandardScaler
 
 from .capacity import capacity_table
 from .model import FEATURES, LOOKBACK, MAX_DAILY, MIN_EVENTS, WINDOW, Model
+from .uncertainty import paired_intervals
 
 ROOT = Path(__file__).resolve().parents[1]
 DAY = 86_400_000
@@ -128,10 +129,12 @@ def run(path, out):
     }
     metrics = {}
     capacity = {}
+    predictions = {}
     for name, model in baselines.items():
         cols = ["days_since_visit"] if name == "recency_only" else list(FEATURES)
         model.fit(x[cols], y)
         pred = model.predict_proba(heldout[cols])[:, 1]
+        predictions[name] = pred
         metrics[name] = evaluate(labels, pred)
         capacity[name] = capacity_table(labels, pred)
     model = to_model(logistic, "retailrocket-logistic-v1")
@@ -157,6 +160,7 @@ def run(path, out):
         "max_serving_error": max_error,
         "metrics": metrics,
         "capacity": capacity,
+        "bootstrap": paired_intervals(labels, predictions, seed=SEED),
     }
     out.mkdir(parents=True, exist_ok=True)
     (out / "model.json").write_text(export)

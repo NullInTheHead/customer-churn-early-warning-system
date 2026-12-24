@@ -203,3 +203,9 @@ class ModelReportTests(TestCase):
         all_rows = self.client.get("/method/?budget=100").context["rows"]
         self.assertTrue(all(row["inactive"] == 6319 for row in all_rows))
         self.assertEqual(self.client.get("/method/?budget=unknown").status_code, 400)
+
+    def test_report_includes_the_paired_comparison(self):
+        response = self.client.get("/method/")
+        self.assertContains(response, "2000 times")
+        self.assertContains(response, "-0.0060 to 0.0156")
+        self.assertContains(response, "0.0305 to 0.0499")
