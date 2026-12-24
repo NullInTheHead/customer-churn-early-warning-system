@@ -2,11 +2,13 @@
 
 Which customers may go quiet in the next 30 days? This Django application turns historical browsing behavior into a ranked review queue. Open a visitor, inspect the eight inputs to the model, save a decision and export the filtered list.
 
-[Run the demo](#run-locally) · [Model evaluation](reports/README.md) · [Original analysis](docs/notebook.md) · [Portfolio](https://nullinthehead.github.io/DA-Portfolio/projects/churn/)
+[**Open Churn Watch**](https://churn-watch-niharika.onrender.com/) · [Run locally](#run-locally) · [Model evaluation](reports/README.md) · [Original analysis](docs/notebook.md) · [Portfolio](https://nullinthehead.github.io/DA-Portfolio/projects/churn/)
 
 [![Retention checks](https://github.com/NullInTheHead/customer-churn-early-warning-system/actions/workflows/test.yml/badge.svg)](https://github.com/NullInTheHead/customer-churn-early-warning-system/actions/workflows/test.yml)
 
 ![The 240 synthetic visitors in a new workspace](docs/queue.png)
+
+The free server may take a moment to start. Open the [review capacity comparison](https://churn-watch-niharika.onrender.com/method/#budget) to compare the three models on the same historical visitors at different review budgets.
 
 ## Try one review
 
@@ -74,4 +76,13 @@ ruff format --check .
 python manage.py test cases
 python -m unittest discover -s scoring/tests
 python -m scripts.check_deploy
+```
+
+
+The optional [browser tests](scripts/browser.cjs) exercise the guest demo at eight screen widths, check selected WCAG A/AA rules, simulate two concurrent tabs and verify that separate browser sessions cannot read each other’s decisions. Run these from another terminal while the local sample server is running.
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
 ```

@@ -20,6 +20,12 @@ jobs:
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py test cases
       - run: python -m scripts.check_deploy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - name: Check the public service without any credentials
         run: |
           scripts/serve-demo.sh &
@@ -27,3 +33,4 @@ jobs:
           trap 'kill "$pid"' EXIT
           curl --retry 10 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:8000/healthz/
           python scripts/smoke.py http://127.0.0.1:8000
+          npm test
