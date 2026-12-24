@@ -1,34 +1,77 @@
-# Customer churn early warning
+# Churn Watch
 
-Which visitors are likely to go quiet for the next 30 days? The [notebook](notebook/churn_project_colab.ipynb) turns Retailrocket shopping events into visitor histories, compares three classifiers and exports a risk ranking for analysis in Tableau.
+Which customers may go quiet in the next 30 days? This Django application turns historical browsing behavior into a ranked review queue. Open a visitor, inspect the eight inputs to the model, save a decision and export the filtered list.
 
-[**Inspect the scored visitors**](outputs/scored_users_tableau.csv) · [Portfolio case study](https://nullinthehead.github.io/DA-Portfolio/projects/churn/)
+[Run the demo](#run-locally) · [Model evaluation](reports/README.md) · [Original analysis](docs/notebook.md) · [Portfolio](https://nullinthehead.github.io/DA-Portfolio/projects/churn/)
 
-## How the evaluation works
+[![Retention checks](https://github.com/NullInTheHead/customer-churn-early-warning-system/actions/workflows/test.yml/badge.svg)](https://github.com/NullInTheHead/customer-churn-early-warning-system/actions/workflows/test.yml)
 
-1. Clean the event stream, check activity patterns and reserve the final 30 days for labelling. A visitor is labelled inactive when no event appears in that window.
-2. Build features from earlier events, including recency, purchase history, shopping funnel ratios and the length of inactive streaks.
-3. Split visitors by the date of their first observed event. The earlier cohort has 15,409 visitors. The later test cohort has 3,853.
-4. Compare model rankings on the later cohort. Export scores and risk tiers for the full eligible population.
+![The 240 synthetic visitors in a new workspace](docs/queue.png)
 
-| Model | Recorded test ROC AUC |
-|---|---:|
-| Logistic regression | 0.6991 |
-| Random forest | **0.9056** |
-| XGBoost | 0.9003 |
+## Try one review
 
-The random forest also recorded 0.9509 average precision. These figures come from the saved notebook run. The 19,262-row CSV includes training visitors, so using it as an independent test set would overstate the evidence.
+1. Choose **Open high risk** and open a visitor. The review screen orders signals by their absolute contribution to the model’s log odds.
+2. Select **Watch** and a reason, then save. The visitor leaves the open queue. Reopen the visitor to see the timestamped history.
+3. Click **Watch** in Next actions. Export the filtered CSV. The server exports every matching row, including rows on other pages.
 
-## Explore the export
+The guest demo scores **240 synthetic visitors** with a model trained on historical Retailrocket events. It sends no outreach and accepts no personal information. Each browser session has a separate review history. Demo decisions expire with the session or server restart. To retain decisions across restarts, use the private configuration below.
 
-The CSV has one row per visitor, with a score, risk rank, tier, behavioural features and the observed 30-day label. There are **11,109 high**, **4,057 medium** and **4,096 low** tier rows. A useful first view compares recency and purchase counts within each tier.
+## What the model learned
 
-## Reproduce the notebook
+The [forward test](reports/README.md) trained on 28,853 visitors and evaluated 6,942 different visitors at a later cutoff. A visitor was eligible based only on their preceding 60 days, with no future activity used as an input. The target is 30 days of inactivity. A customer can still come back later.
 
-The raw Retailrocket data is separate. Put its `events.csv` file at `data/events.csv` relative to the notebook kernel’s working directory. The expected columns include `timestamp`, `visitorid`, `event`, `itemid` and `transactionid`.
+| Model | Test ROC AUC | Brier score |
+|---|---:|---:|
+| Recency only | 0.735 | 0.0759 |
+| Logistic regression, used by the app | 0.775 | 0.0716 |
+| Random forest | 0.780 | 0.0707 |
 
-Use a Python notebook environment with pandas, NumPy, SciPy, scikit-learn, XGBoost, joblib, Matplotlib, seaborn and a Parquet engine such as PyArrow. Run the analysis cells in order. The final Google Drive copy is optional and specific to Colab. Use a working copy if you want to preserve the supplied export.
+The forest had a small ranking advantage. The logistic model makes it possible to trace each score to a short list of additive terms. A dependency-free [scorer](scoring/model.py) reads a JSON export and agreed with scikit-learn to within 1e-12 on all held-out rows. The application never loads a serialized Python object.
 
-## Limits
+The [Colab study](notebook/churn_project_colab.ipynb) and [Tableau export](outputs/scored_users_tableau.csv) are preserved. The notebook counted activity across the entire timeline before selecting eligible visitors. Its 0.906 random forest ROC AUC uses a different sample and protocol. Use the forward study for the web application. Neither experiment establishes how much outreach would prevent churn.
 
-An inactive visitor could return on day 31. The label measures a fixed period of silence. The study did not measure retention lift, the cost of intervention or the calibration of individual scores on a future cohort.
+## Run locally
+
+Python 3.13 and a POSIX shell are sufficient. No accounts, training data or API keys are needed for the demo.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+scripts/serve-demo.sh
+```
+
+Open [localhost:8000](http://127.0.0.1:8000/). From another terminal run `python scripts/smoke.py http://127.0.0.1:8000`. A fresh demo creates a separate temporary SQLite database. It never loads the private database. For a local Windows demo, set `CHURN_DEMO=1`, then run the migrate, load_snapshot, collectstatic and runserver commands below.
+
+### Private analyst mode
+
+Stop the demo. Keep `CHURN_DEMO` unset. These commands create a local database and a password-protected analyst account.
+
+```sh
+python manage.py migrate
+python manage.py load_snapshot --sample
+python manage.py createsuperuser
+python manage.py collectstatic --noinput
+python manage.py runserver 127.0.0.1:8000
+```
+
+Different accounts see the same imported snapshot but have their own decisions. The form checks the previous revision on every write. If another tab already saved a newer decision, the stale form returns HTTP 409 and leaves the newer review intact. Reload the visitor to continue.
+
+![Decision history and model terms](docs/review.png)
+
+## Data and operations
+
+- [Operator notes](docs/operations.md) cover the import contract, database lifecycle, private credentials, deployment, monitoring and limitations.
+- [Training instructions](reports/README.md) reproduce the forward evaluation using the external raw events file.
+- [App tests](cases/tests/test_workspace.py) cover session separation, sign-in, CSV integrity, filters, stale reviews, request forgery protection and validation.
+- [Scoring tests](scoring/tests/) cover the time boundaries, cohort separation, the portable scorer and coefficient integrity.
+
+```sh
+python -m pip install -r requirements-ml.txt ruff==0.17.8
+python -m pip check
+ruff check .
+ruff format --check .
+python manage.py test cases
+python -m unittest discover -s scoring/tests
+python -m scripts.check_deploy
+```
