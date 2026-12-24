@@ -69,3 +69,26 @@ class WindowTests(TestCase):
         predictions = [model.predict(row).score for row in x.to_dict("records")]
         np.testing.assert_allclose(predictions, clf.predict_proba(x)[:, 1], rtol=0, atol=1e-12)
         self.assertEqual(evaluate(y, np.array(predictions))["top_decile_size"], 10)
+
+
+class CapacityTests(TestCase):
+    def test_capacity_matches_original_decile_metric(self):
+        from scoring.capacity import capacity_table
+
+        labels = np.array([1, 0, 1, 0, 0, 1, 1, 1, 1, 0])
+        scores = np.linspace(0, 1, len(labels))
+        rows = {r["percent"]: r for r in capacity_table(labels, scores)}
+        self.assertEqual(
+            rows[10]["precision"], 100 * evaluate(labels, scores)["precision_at_top_decile"]
+        )
+        self.assertEqual(rows[100]["recall"], 100)
+        self.assertEqual(rows[50]["returned"], 1)
+        self.assertEqual(rows[50]["inactive"], 4)
+
+    def test_empty_cohorts_and_invalid_scores(self):
+        from scoring.capacity import capacity_table
+
+        for scores in [np.array([]), np.array([np.nan]), np.array([0, 1])]:
+            with self.assertRaises(ValueError):
+                capacity_table(np.array([0]), scores)
+        self.assertEqual(capacity_table(np.array([0]), np.array([0.1]))[0]["recall"], 0)

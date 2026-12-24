@@ -192,3 +192,14 @@ class AnalystTests(TestCase):
         self.assertEqual(self.client.get("/").context["summary"]["completed"], 0)
         self.client.force_login(self.first)
         self.assertEqual(self.client.get("/").context["summary"]["completed"], 1)
+
+
+class ModelReportTests(TestCase):
+    def test_review_capacity(self):
+        r = self.client.get("/method/?budget=10")
+        self.assertEqual(r.context["served"]["reviewed"], 694)
+        self.assertEqual(r.context["served"]["inactive"], 675)
+        self.assertEqual(r.context["rows"][0]["inactive"] - r.context["served"]["inactive"], 4)
+        all_rows = self.client.get("/method/?budget=100").context["rows"]
+        self.assertTrue(all(row["inactive"] == 6319 for row in all_rows))
+        self.assertEqual(self.client.get("/method/?budget=unknown").status_code, 400)

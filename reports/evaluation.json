@@ -35,5 +35,157 @@
       "top_decile_size": 694,
       "precision_at_top_decile": 0.9812680115273775
     }
+  },
+  "capacity": {
+    "recency_only": [
+      {
+        "percent": 1,
+        "reviewed": 69,
+        "inactive": 68,
+        "returned": 1,
+        "precision": 98.6,
+        "recall": 1.1
+      },
+      {
+        "percent": 5,
+        "reviewed": 347,
+        "inactive": 341,
+        "returned": 6,
+        "precision": 98.3,
+        "recall": 5.4
+      },
+      {
+        "percent": 10,
+        "reviewed": 694,
+        "inactive": 679,
+        "returned": 15,
+        "precision": 97.8,
+        "recall": 10.7
+      },
+      {
+        "percent": 20,
+        "reviewed": 1388,
+        "inactive": 1350,
+        "returned": 38,
+        "precision": 97.3,
+        "recall": 21.4
+      },
+      {
+        "percent": 50,
+        "reviewed": 3471,
+        "inactive": 3334,
+        "returned": 137,
+        "precision": 96.1,
+        "recall": 52.8
+      },
+      {
+        "percent": 100,
+        "reviewed": 6942,
+        "inactive": 6319,
+        "returned": 623,
+        "precision": 91.0,
+        "recall": 100.0
+      }
+    ],
+    "logistic": [
+      {
+        "percent": 1,
+        "reviewed": 69,
+        "inactive": 68,
+        "returned": 1,
+        "precision": 98.6,
+        "recall": 1.1
+      },
+      {
+        "percent": 5,
+        "reviewed": 347,
+        "inactive": 339,
+        "returned": 8,
+        "precision": 97.7,
+        "recall": 5.4
+      },
+      {
+        "percent": 10,
+        "reviewed": 694,
+        "inactive": 675,
+        "returned": 19,
+        "precision": 97.3,
+        "recall": 10.7
+      },
+      {
+        "percent": 20,
+        "reviewed": 1388,
+        "inactive": 1353,
+        "returned": 35,
+        "precision": 97.5,
+        "recall": 21.4
+      },
+      {
+        "percent": 50,
+        "reviewed": 3471,
+        "inactive": 3364,
+        "returned": 107,
+        "precision": 96.9,
+        "recall": 53.2
+      },
+      {
+        "percent": 100,
+        "reviewed": 6942,
+        "inactive": 6319,
+        "returned": 623,
+        "precision": 91.0,
+        "recall": 100.0
+      }
+    ],
+    "random_forest": [
+      {
+        "percent": 1,
+        "reviewed": 69,
+        "inactive": 68,
+        "returned": 1,
+        "precision": 98.6,
+        "recall": 1.1
+      },
+      {
+        "percent": 5,
+        "reviewed": 347,
+        "inactive": 342,
+        "returned": 5,
+        "precision": 98.6,
+        "recall": 5.4
+      },
+      {
+        "percent": 10,
+        "reviewed": 694,
+        "inactive": 681,
+        "returned": 13,
+        "precision": 98.1,
+        "recall": 10.8
+      },
+      {
+        "percent": 20,
+        "reviewed": 1388,
+        "inactive": 1353,
+        "returned": 35,
+        "precision": 97.5,
+        "recall": 21.4
+      },
+      {
+        "percent": 50,
+        "reviewed": 3471,
+        "inactive": 3369,
+        "returned": 102,
+        "precision": 97.1,
+        "recall": 53.3
+      },
+      {
+        "percent": 100,
+        "reviewed": 6942,
+        "inactive": 6319,
+        "returned": 623,
+        "precision": 91.0,
+        "recall": 100.0
+      }
+    ]
   }
 }

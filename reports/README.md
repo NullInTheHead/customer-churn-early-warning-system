@@ -36,3 +36,7 @@ The command writes aggregate metrics and coefficients to `private/experiment/`. 
 The random forest ranked visitors best on this split. Logistic regression is the demonstration model because eight signed terms explain each score and require only arithmetic at runtime. Its ROC AUC exceeded the recency baseline, but its top-decile precision was slightly worse. For an outreach team with a 10% budget, this simpler baseline deserves a separate trial.
 
 The high base rate makes high precision easy to achieve. The maximum score difference between the JSON scorer and scikit-learn was below 1e-12 across the test set. That verifies export fidelity only. The sample covers one historical period, the score bands are illustrative, and there is no randomized evidence of retention lift. The coefficients do not identify causes.
+
+## Review capacity
+
+The report also preserves aggregate counts at 1%, 5%, 10%, 20%, 50% and 100% of the later cohort. Select the highest-scored visitors, rounding the budget down, and retain the input visitor order for tied scores. For example, the logistic ranking at 10% identifies 675 of the 6,319 inactive visitors and includes 19 returners. Precision is 675/694 and recall is 675/6,319. This is a retrospective comparison, with no simulated marketing outcome.

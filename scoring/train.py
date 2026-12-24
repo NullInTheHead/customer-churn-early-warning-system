@@ -14,6 +14,7 @@ from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_s
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from .capacity import capacity_table
 from .model import FEATURES, LOOKBACK, MAX_DAILY, MIN_EVENTS, WINDOW, Model
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +35,8 @@ def read_events(path):
         raise ValueError("Expected integer millisecond timestamps and IDs")
     if data.timestamp.min() < 10**12 or data.timestamp.max() >= 10**13:
         raise ValueError("Expected epoch milliseconds")
+    if data.loc[data.event == "transaction", "transactionid"].isna().any():
+        raise ValueError("Missing transaction ID")
     log = data.drop_duplicates().copy()
     log["day"] = log.timestamp // DAY
     return log
@@ -124,11 +127,13 @@ def run(path, out):
         "random_forest": forest,
     }
     metrics = {}
+    capacity = {}
     for name, model in baselines.items():
         cols = ["days_since_visit"] if name == "recency_only" else list(FEATURES)
         model.fit(x[cols], y)
         pred = model.predict_proba(heldout[cols])[:, 1]
         metrics[name] = evaluate(labels, pred)
+        capacity[name] = capacity_table(labels, pred)
     model = to_model(logistic, "retailrocket-logistic-v1")
     served = np.array([model.predict(row).score for row in heldout.to_dict("records")])
     max_error = float(np.max(np.abs(served - logistic.predict_proba(heldout)[:, 1])))
@@ -151,6 +156,7 @@ def run(path, out):
         "test": describe(test, cutoff + WINDOW),
         "max_serving_error": max_error,
         "metrics": metrics,
+        "capacity": capacity,
     }
     out.mkdir(parents=True, exist_ok=True)
     (out / "model.json").write_text(export)

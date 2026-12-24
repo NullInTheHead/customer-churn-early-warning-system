@@ -7,7 +7,7 @@
 <p>We observed 60 days of browsing and purchases. A visitor counted as inactive if they had no recorded event in the next 30 days. A later return was still possible.</p>
 <section class="tile panel">
 <h2>Performance on later visitors</h2>
-<p>Training used {{ study.train.visitors }} visitors before {{ study.train.cutoff_utc }}. The test used {{ study.test.visitors }} different visitors at {{ study.test.cutoff_utc }}. Of these, {{ study.test.inactive }} were inactive over the following 30 days.</p>
+<p>Training used {{ study.train.visitors }} visitors at {{ study.train.cutoff_utc }}. The test used {{ study.test.visitors }} different visitors at {{ study.test.cutoff_utc }}. Of these, {{ study.test.inactive }} were inactive over the following 30 days.</p>
 <table class="explain">
 <thead><tr><th>Model</th><th>ROC AUC</th><th>Brier score</th></tr></thead><tbody>
 {% for model, scores in study.metrics.items %}
@@ -15,6 +15,24 @@
 <td>{{ scores.roc_auc|floatformat:3 }}</td><td>{{ scores.brier_score|floatformat:3 }}</td></tr>
 {% endfor %}</tbody></table>
 <p>Higher ROC AUC means better ranking. A lower Brier score means smaller squared prediction errors. Ranking visitors does not tell us whether contacting them would change their behavior.</p>
+</section>
+<section id="budget" class="tile panel capacity">
+  <h2>How many visitors could you review?</h2>
+  <p>Choose a share of the test cohort. Each model ranks the same 6,942 visitors. We count how many people in its highest-scored group actually went quiet for 30 days.</p>
+  <nav class="budgets" aria-label="Review capacity">
+  {% for choice in choices %}<a href="?budget={{ choice }}#budget"{% if selected == choice %} aria-current="true"{% endif %}>{{ choice }}%</a>{% endfor %}
+  </nav>
+  <p class="capacity-readout"><strong>Reviewing {{ served.reviewed }} visitors</strong><br>
+    With logistic regression, {{ served.inactive }} went quiet and {{ served.returned }} returned.</p>
+  <table class="explain">
+    <thead><tr><th>Model</th><th>Inactive</th><th>Precision</th><th>Recall</th></tr></thead>
+    <tbody>
+    {% for row in rows %}<tr><th scope="row">{{ row.label }}</th><td>{{ row.inactive }}</td>
+    <td>{{ row.precision|floatformat:1 }}%</td><td>{{ row.recall|floatformat:1 }}%</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p><b>Precision</b> is the share of selected visitors who went quiet. <b>Recall</b> is the share of all 6,319 inactive visitors we found. With so many inactive visitors, even selecting everyone gives 91% precision.</p>
+  <p>At a 10% budget, recency alone finds four more inactive visitors than logistic regression, despite its lower overall ROC AUC. Consider the size of the review team when comparing models.</p>
 </section>
 <h2>Why serve logistic regression?</h2>
 <p>The forest ranked visitors slightly better. Logistic regression lets you inspect the contribution of each signal. We checked all 6,942 scores against scikit-learn before exporting the weights.</p>

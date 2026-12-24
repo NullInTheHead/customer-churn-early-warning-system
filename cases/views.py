@@ -213,10 +213,32 @@ def decide(request, reviewer, reference):
 
 @require_GET
 def methodology(request):
+    capacity = EVALUATION["capacity"]
+    choices = [row["percent"] for row in capacity["logistic"]]
+    requested = request.GET.get("budget", "10")
+    if requested not in {str(p) for p in choices}:
+        return HttpResponse("Unknown review budget", status=400)
+    index = choices.index(int(requested))
+    rows = [
+        {"label": label, **capacity[key][index]}
+        for label, key in [
+            ("Recency only", "recency_only"),
+            ("Logistic regression", "logistic"),
+            ("Random forest", "random_forest"),
+        ]
+    ]
     return render(
         request,
         "cases/model.html",
-        {"study": EVALUATION, "demo": settings.DEMO, "section": "model"},
+        {
+            "study": EVALUATION,
+            "demo": settings.DEMO,
+            "section": "model",
+            "rows": rows,
+            "choices": choices,
+            "selected": int(requested),
+            "served": rows[1],
+        },
     )
 
 

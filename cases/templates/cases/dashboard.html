@@ -45,5 +45,5 @@
  <div>{% if page.has_previous %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
  {% if page.has_next %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}</div></div>{% endif %}
 </div>
-<p class="note">Scores rank estimated inactivity risk. The thresholds are illustrative. <a href="{% url 'method' %}">Read the evaluation</a></p>
+<p class="note">Scores rank estimated inactivity risk. The thresholds are illustrative. <a href="{% url 'method' %}">Read the evaluation</a> or <a href="{% url 'method' %}#budget">compare review budgets</a></p>
 {% endblock %}
