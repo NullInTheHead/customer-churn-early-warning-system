@@ -1,0 +1,36 @@
+{% extends "cases/base.html" %}
+{% block title %}{{ visitor.reference }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ back }}">← Return to queue</a>
+<div class="lead compact"><div><p class="eyebrow">Visitor review</p><h1>{{ visitor.reference }}</h1></div>
+<span class="risk {{ visitor.tier }} big">{{ visitor.percent|floatformat:1 }}% &nbsp; {{ visitor.get_tier_display }} risk</span>
+</div>
+<div class="split">
+ <section class="tile panel">
+ <h2>What moved this score?</h2>
+ <p>Each row shows how the visitor’s last 60 days differ from the training average. Positive values raise the inactivity score. Negative values lower it.</p>
+ <table class="explain">
+ <thead><tr><th>Signal</th><th>Value</th><th>Log odds</th></tr></thead>
+ <tbody>{% for term in terms %}<tr><th scope="row">{{ term.name }}</th><td>{{ term.value }}</td>
+ <td class="{% if term.up %}raise{% else %}lower{% endif %}">{{ term.delta }}</td></tr>{% endfor %}</tbody>
+ </table>
+ <details><summary>How the score is calculated</summary>
+ <p>Add the contributions above to the model intercept of {{ intercept|floatformat:3 }}. The logistic function converts this sum to a value between 0 and 1. Displayed terms are rounded.</p>
+ <p>“Days since” is zero for activity on the last observed day. An absent order uses 60 days. These associations cannot establish causation.</p>
+ </details>
+ </section>
+ <aside>
+ <section class="tile panel"><h2>Record a decision</h2><p>Current status <strong>{{ visitor.status|capfirst }}</strong>. No messages will be sent.</p>
+ <form method="post" action="{% url 'decide' visitor.pk %}?back={{ back|urlencode:'' }}" class="review">
+ {% csrf_token %}{{ form.revision }}
+ <label for="{{ form.state.id_for_label }}">Status</label>{{ form.state }}
+ <label for="{{ form.reason.id_for_label }}">Reason</label>{{ form.reason }}
+ <button class="button dark">Save decision</button>
+ </form></section>
+ <section class="tile panel"><h2>Recent decisions</h2>
+ {% for change in history %}<div class="change"><strong>{{ change.get_state_display }}</strong><span>{{ change.get_reason_display }}</span><small>{{ change.created_at|date:"j M Y, H:i" }} UTC</small></div>
+ {% empty %}<p>You haven’t reviewed this visitor yet.</p>{% endfor %}
+ </section>
+ </aside>
+</div>
+{% endblock %}

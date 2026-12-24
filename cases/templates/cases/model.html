@@ -1,0 +1,27 @@
+{% extends "cases/base.html" %}
+{% block title %}Model report{% endblock %}
+{% block content %}
+<article class="report">
+<p class="eyebrow">Retailrocket study</p>
+<h1>Will this visitor return?</h1>
+<p>We observed 60 days of browsing and purchases. A visitor counted as inactive if they had no recorded event in the next 30 days. A later return was still possible.</p>
+<section class="tile panel">
+<h2>Performance on later visitors</h2>
+<p>Training used {{ study.train.visitors }} visitors before {{ study.train.cutoff_utc }}. The test used {{ study.test.visitors }} different visitors at {{ study.test.cutoff_utc }}. Of these, {{ study.test.inactive }} were inactive over the following 30 days.</p>
+<table class="explain">
+<thead><tr><th>Model</th><th>ROC AUC</th><th>Brier score</th></tr></thead><tbody>
+{% for model, scores in study.metrics.items %}
+<tr><th scope="row">{% if model == "recency_only" %}Recency only{% elif model == "logistic" %}Logistic regression{% else %}Random forest{% endif %}</th>
+<td>{{ scores.roc_auc|floatformat:3 }}</td><td>{{ scores.brier_score|floatformat:3 }}</td></tr>
+{% endfor %}</tbody></table>
+<p>Higher ROC AUC means better ranking. A lower Brier score means smaller squared prediction errors. Ranking visitors does not tell us whether contacting them would change their behavior.</p>
+</section>
+<h2>Why serve logistic regression?</h2>
+<p>The forest ranked visitors slightly better. Logistic regression lets you inspect the contribution of each signal. We checked all 6,942 scores against scikit-learn before exporting the weights.</p>
+<h2>Which visits count?</h2>
+<p>Visitors needed five events over the preceding 60 days and at most 200 events on any one day. No future events were used to decide eligibility. The table above refers to the historical evaluation.{% if demo %} The queue uses synthetic examples for practice.{% endif %}</p>
+<h2>How to use the bands</h2>
+<p>Scores of 85% or more are high. Scores from 60% up to 85% are medium. Lower scores are low. These cutoffs demonstrate a review policy. A business would need to validate them against its outreach costs and capacity.</p>
+<a href="https://github.com/NullInTheHead/customer-churn-early-warning-system/tree/main/reports">Inspect the experiment</a>
+</article>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>{% block title %}Review queue{% endblock %} · Churn Watch</title>
+  <link rel="stylesheet" href="{% static 'cases/style.css' %}">
+  <link rel="icon" type="image/svg+xml" href="{% static 'cases/mark.svg' %}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap mast">
+  <a class="brand" href="{% url 'queue' %}"><img src="{% static 'cases/mark.svg' %}" width="34" height="34" alt=""> Churn Watch</a>
+  <nav aria-label="Workspace">
+    <a href="{% url 'queue' %}" {% if section == 'queue' %}aria-current="page"{% endif %}>Review queue</a>
+    <a href="{% url 'method' %}" {% if section == 'model' %}aria-current="page"{% endif %}>Model report</a>
+  </nav>
+  {% if demo %}<span class="mode">Sample data</span>{% elif user.is_authenticated %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="out">Sign out</button></form>
+  {% endif %}
+</div></header>
+<main class="wrap" id="main">
+  {% for message in messages %}<p class="flash" role="status">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="wrap"><span>{% if demo %}Synthetic visitors. Your decisions last up to 24 hours or until a server restart.{% else %}Private workspace. No automated outreach.{% endif %}</span>
+<a href="https://github.com/NullInTheHead/customer-churn-early-warning-system">Source on GitHub</a></footer>
+</body>
+</html>

@@ -17,3 +17,13 @@ jobs:
       - run: python -m pip check
       - run: ruff check . && ruff format --check .
       - run: python -m unittest discover -s scoring/tests
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test cases
+      - run: python -m scripts.check_deploy
+      - name: Check the public service without any credentials
+        run: |
+          scripts/serve-demo.sh &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl --retry 10 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:8000/healthz/
+          python scripts/smoke.py http://127.0.0.1:8000

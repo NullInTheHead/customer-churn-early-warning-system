@@ -1,0 +1,49 @@
+{% extends "cases/base.html" %}
+{% block content %}
+<section class="lead">
+ <div><p class="eyebrow">Customer retention</p><h1>Review queue</h1>
+ <p>Find visitors likely to go quiet in the next 30 days. Review their activity before deciding what to do.</p></div>
+ <a class="button" href="{% url 'export' %}{% if query %}?{{ query }}{% endif %}"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>Export filtered CSV</a>
+</section>
+<section class="stats" aria-label="Whole snapshot">
+ <div class="tile focus"><span>Visitors by risk</span><strong>{{ summary.total }}</strong>
+ <div class="band" aria-hidden="true"><svg viewBox="0 0 {{ summary.total|default:1 }} 1" preserveAspectRatio="none" width="100%" height="9">
+  <rect x="0" y="0" width="{{ summary.high }}" height="1" fill="#f68d72"/>
+  <rect x="{{ summary.high }}" y="0" width="{{ summary.medium }}" height="1" fill="#ffca74"/>
+  <rect x="{{ summary.high|add:summary.medium }}" y="0" width="{{ summary.low }}" height="1" fill="#64d6be"/>
+ </svg></div>
+ <div class="legend"><a href="?tier=high">High {{ summary.high }}</a><a href="?tier=medium">Medium {{ summary.medium }}</a><a href="?tier=low">Low {{ summary.low }}</a></div></div>
+ <div class="tile"><span>Awaiting review</span><strong>{{ summary.open }}</strong>
+ <progress max="100" value="{{ summary.reviewed_pct }}" aria-label="Review progress"></progress>
+ <p>{{ summary.completed }} of {{ summary.total }} reviewed</p></div>
+ <div class="tile"><span>Next actions</span><strong>{{ summary.priorities|add:summary.watched }}</strong>
+ <div class="follow"><a href="?state=priority">Prioritize <b>{{ summary.priorities }}</b></a><a href="?state=watch">Watch <b>{{ summary.watched }}</b></a></div></div>
+</section>
+<div class="section-head"><h2>Visitors <span class="count">{{ page.paginator.count }}</span></h2>
+  <div class="quick"><a href="?tier=high&amp;state=open">Open high risk</a>{% if query %}<a href="/">Clear filters</a>{% endif %}</div>
+</div>
+<form class="filters" action="{% url 'queue' %}" method="get">
+ {% for field in form %}<div><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+ <button class="button dark">Apply filters</button>
+</form>
+<div class="grid">
+<table>
+ <caption class="sr">Visitor scores and review status</caption>
+ <thead><tr><th scope="col">Visitor ID</th><th scope="col">Risk score</th><th scope="col">Last activity</th><th scope="col">7-day events</th><th scope="col">Orders</th><th scope="col">Status</th><th scope="col"><span class="sr">Open visitor</span></th></tr></thead>
+ <tbody>{% for row in page %}
+ <tr>
+ <th scope="row"><a class="id" href="{% url 'detail' row.pk %}?back={{ request.get_full_path|urlencode:'' }}">{{ row.reference }}</a></th>
+ <td><span class="risk {{ row.tier }}">{{ row.percent|floatformat:1 }}% &nbsp; {{ row.get_tier_display }}</span></td>
+ <td data-label="Last activity">{% if row.features.days_since_visit %}{{ row.features.days_since_visit }} day{{ row.features.days_since_visit|pluralize }} ago{% else %}Last day{% endif %}</td>
+ <td data-label="7-day events">{{ row.features.recent_events }}</td>
+ <td data-label="Orders">{{ row.features.orders }}</td>
+ <td data-label="Status"><span class="state {{ row.status }}">{{ row.status|capfirst }}</span></td>
+ <td aria-hidden="true" class="chev">→</td>
+ </tr>{% empty %}<tr><td colspan="7" class="empty">No visitors match this view. <a href="/">Show all visitors</a></td></tr>{% endfor %}</tbody>
+</table>
+{% if page.paginator.count %}<div class="pager"><span>{{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }}</span>
+ <div>{% if page.has_previous %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+ {% if page.has_next %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}</div></div>{% endif %}
+</div>
+<p class="note">Scores rank estimated inactivity risk. The thresholds are illustrative. <a href="{% url 'method' %}">Read the evaluation</a></p>
+{% endblock %}

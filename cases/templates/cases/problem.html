@@ -1,0 +1,4 @@
+{% extends "cases/base.html" %}
+{% block title %}Review not saved{% endblock %}
+{% block content %}<section class="tile panel"><h1>Review not saved</h1><p>{{ problem }}</p>
+<a href="{% url 'detail' reference %}">Reload visitor</a></section>{% endblock %}
